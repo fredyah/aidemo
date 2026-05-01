@@ -767,7 +767,7 @@
         const RAGFLOW_CONFIG = {
             defaultNgrokSubdomain: '61d3-111-71-48-23',
             chatId: '9c7c6b82450c11f1afbaab3fd44e8a8f',
-            apiKey: 'ragflow-_08tCQF4j8m1bNfUmutmJzZylGoM1v5pM3IZTH5bMv4',
+            apiKey: '08tCQF4j8m1bNfUmutmJzZylGoM1v5pM3IZTH5bMv4',
             model: 'model',
             stream: false,
             includeReference: true
@@ -871,7 +871,7 @@ ${lines.join('\n')}`;
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${RAGFLOW_CONFIG.apiKey}`,
+                    'Authorization': `Bearer ragflow-_${RAGFLOW_CONFIG.apiKey}`,
                     'ngrok-skip-browser-warning': 'true'
                 },
                 body: JSON.stringify(payload)
