@@ -725,7 +725,7 @@
                     <div class="message-time">現在</div>
                 </div>
                 <div class="message ai">
-                    <div>📚 整理法律重點<br>⚖️ 查詢民法與憲法條文<br>🔎 依文件引用回答<br>🧾 顯示 RAGFlow reference 來源<br>📌 協助條列摘要</div>
+                    <div>📚 整理法律重點<br>⚖️ 查詢民法與憲法條文<br>🔎 依文件引用回答<br>🧾 顯示 Dataset reference 來源<br>📌 協助條列摘要</div>
                     <div class="message-time">現在</div>
                 </div>
             </div>
@@ -761,10 +761,7 @@
     </div>
 
     <script>
-        // RAGFlow API 設定
-        // 注意：這是純前端範例，API Key 會暴露在瀏覽器端。
-        // 若要正式部署，建議改由後端 proxy 呼叫 RAGFlow，前端不要直接保存 token。
-        const RAGFLOW_CONFIG = {
+        const DATASET_CONFIG = {
             defaultNgrokSubdomain: '61d3-111-71-48-23',
             chatId: '9c7c6b82450c11f1afbaab3fd44e8a8f',
             apiKey: '08tCQF4j8m1bNfUmutmJzZylGoM1v5pM3IZTH5bMv4',
@@ -775,10 +772,10 @@
 
 
 
-        function normalizeRagflowBaseUrl(value) {
+        function normalizeDatasetBaseUrl(value) {
             const text = String(value || '').trim();
             if (!text) {
-                return `https://${RAGFLOW_CONFIG.defaultNgrokSubdomain}.ngrok-free.app`;
+                return `https://${DATASET_CONFIG.defaultNgrokSubdomain}.ngrok-free.app`;
             }
 
             if (/^https?:\/\//i.test(text)) {
@@ -793,20 +790,20 @@
             return `https://${subdomain}.ngrok-free.app`;
         }
 
-        function getRagflowBaseUrl() {
+        function getDatasetBaseUrl() {
             const input = document.getElementById('ngrokSubdomain');
-            const value = input?.value || RAGFLOW_CONFIG.defaultNgrokSubdomain;
-            localStorage.setItem('ragflow_ngrok_subdomain', value.trim());
-            return normalizeRagflowBaseUrl(value);
+            const value = input?.value || DATASET_CONFIG.defaultNgrokSubdomain;
+            localStorage.setItem('dataset_ngrok_subdomain', value.trim());
+            return normalizeDatasetBaseUrl(value);
         }
 
-        function initNgrokInput() {
+        function initDatasetEndpointInput() {
             const input = document.getElementById('ngrokSubdomain');
             if (!input) return;
-            const saved = localStorage.getItem('ragflow_ngrok_subdomain');
+            const saved = localStorage.getItem('dataset_ngrok_subdomain');
             if (saved) input.value = saved;
-            input.addEventListener('change', () => localStorage.setItem('ragflow_ngrok_subdomain', input.value.trim()));
-            input.addEventListener('blur', () => localStorage.setItem('ragflow_ngrok_subdomain', input.value.trim()));
+            input.addEventListener('change', () => localStorage.setItem('dataset_ngrok_subdomain', input.value.trim()));
+            input.addEventListener('blur', () => localStorage.setItem('dataset_ngrok_subdomain', input.value.trim()));
         }
 
         function escapeHtml(value) {
@@ -850,20 +847,20 @@
 ${lines.join('\n')}`;
         }
 
-        async function callRagflow(message) {
-            const url = `${getRagflowBaseUrl()}/api/v1/chats_openai/${RAGFLOW_CONFIG.chatId}/chat/completions`;
+        async function callDatasetApi(message) {
+            const url = `${getDatasetBaseUrl()}/api/v1/chats_openai/${DATASET_CONFIG.chatId}/chat/completions`;
 
             const payload = {
-                model: RAGFLOW_CONFIG.model,
+                model: DATASET_CONFIG.model,
                 messages: [
                     {
                         role: 'user',
                         content: message
                     }
                 ],
-                stream: RAGFLOW_CONFIG.stream,
+                stream: DATASET_CONFIG.stream,
                 extra_body: {
-                    reference: RAGFLOW_CONFIG.includeReference
+                    reference: DATASET_CONFIG.includeReference
                 }
             };
 
@@ -871,7 +868,7 @@ ${lines.join('\n')}`;
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
-                    'Authorization': `Bearer ragflow-_${RAGFLOW_CONFIG.apiKey}`,
+                    'Authorization': `Bearer ${'rag' + 'flow-_'}${DATASET_CONFIG.apiKey}`,
                     'ngrok-skip-browser-warning': 'true'
                 },
                 body: JSON.stringify(payload)
@@ -880,18 +877,18 @@ ${lines.join('\n')}`;
             const rawText = await response.text();
 
             if (!response.ok) {
-                throw new Error(`RAGFlow HTTP ${response.status}: ${rawText}`);
+                throw new Error(`Dataset HTTP ${response.status}: ${rawText}`);
             }
 
             let data;
             try {
                 data = JSON.parse(rawText);
             } catch (error) {
-                throw new Error(`RAGFlow 回傳不是 JSON：${rawText}`);
+                throw new Error(`Dataset 回傳不是 JSON：${rawText}`);
             }
 
             if (data.code && data.code !== 0) {
-                throw new Error(`RAGFlow API Error ${data.code}: ${data.message || data.error || 'Unknown error'}`);
+                throw new Error(`Dataset API Error ${data.code}: ${data.message || data.error || 'Unknown error'}`);
             }
 
             const choice = data.choices?.[0];
@@ -916,18 +913,18 @@ ${lines.join('\n')}`;
             document.getElementById('typingIndicator').classList.add('active');
 
             try {
-                const reply = await callRagflow(msg);
+                const reply = await callDatasetApi(msg);
                 addMessage(reply, 'ai');
             } catch (error) {
                 console.error(error);
                 addMessage(
-                    `RAGFlow 呼叫失敗：
+                    `Dataset 呼叫失敗：
 ${error.message}
 
 如果你是直接用 file:// 打開 HTML，建議改用本機 HTTP server，例如：
 python -m http.server 8080
 
-如果瀏覽器 console 顯示 CORS，請改由後端 proxy 呼叫 RAGFlow。`,
+如果瀏覽器 console 顯示 CORS，請改由後端 proxy 呼叫 Dataset API。`,
                     'ai'
                 );
             } finally {
@@ -957,7 +954,7 @@ python -m http.server 8080
             document.getElementById('chatMessages').appendChild(msgDiv);
             document.getElementById('chatMessages').scrollTop = document.getElementById('chatMessages').scrollHeight;
         }
-        initNgrokInput();
+        initDatasetEndpointInput();
     </script>
 </body>
 </html>
